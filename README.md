@@ -163,5 +163,5 @@ backend/app/texts.py      every spoken line in Hindi and Marathi (gender-neutral
 backend/app/main.py       API routes, Twilio webhooks, serves the dashboard
 frontend/src/components/  Login, Signup, AddElder, VoiceInput, CarePanel, Overview, Worklist, ElderPage, Charts,
                           CallHistory, FamilyFeed, LiveCall, Setup, PhoneScreen (the elder's phone)
-docs/idea.md              the idea, research and technical design
+docs/idea.md              the idea, research, structure and technical design
 ```
