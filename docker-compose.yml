@@ -1,0 +1,27 @@
+services:
+  # The app: API, Twilio webhooks and the dashboard on port 3000.
+  sahachar:
+    build: .
+    ports:
+      - "3000:3000"
+    # Keys are optional. Without a .env file the app still starts: the database runs here, test data is
+    # seeded, calls are simulated, and features that need a key show "Not set" on the Setup page.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Uses the mongo service below unless MONGODB_URI is set in .env (e.g. a MongoDB Atlas cluster).
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017}
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  # The database. Data is kept in a named volume, so it survives restarts.
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

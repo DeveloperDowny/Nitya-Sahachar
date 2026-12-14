@@ -1,0 +1,13 @@
+# What `gcloud run deploy --source .` uploads to Cloud Build: only what the Dockerfile needs, never keys.
+.git
+.gitignore
+.claude
+.env
+.env.*
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+docs
+*.log

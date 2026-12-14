@@ -1,0 +1,48 @@
+steps:
+  # Build the image
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "build",
+        "-t",
+        "${LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_ARTIFACT_REPO_NAME}/${_SERVICE_NAME}:$COMMIT_SHA",
+        ".",
+      ]
+    dir: "${_ROOT_DIR}"
+  # Push the image to Artifact Registry
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "push",
+        "${LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_ARTIFACT_REPO_NAME}/${_SERVICE_NAME}:$COMMIT_SHA",
+      ]
+  # Deploy image to Cloud Run
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "${_SERVICE_NAME}"
+      - "--image"
+      - "${LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_ARTIFACT_REPO_NAME}/${_SERVICE_NAME}:$COMMIT_SHA"
+      - "--region"
+      - "${LOCATION}"
+      - "--set-env-vars=MONGODB_URI=${_MONGODB_URI},MONGODB_DB=${_MONGODB_DB},SARVAM_API_KEY=${_SARVAM_API_KEY},GEMINI_API_KEY=${_GEMINI_API_KEY},GEMINI_MODEL=${_GEMINI_MODEL},TWILIO_ACCOUNT_SID=${_TWILIO_ACCOUNT_SID},TWILIO_AUTH_TOKEN=${_TWILIO_AUTH_TOKEN},TWILIO_FROM_NUMBER=${_TWILIO_FROM_NUMBER},DEMO_ELDER_PHONE=${_DEMO_ELDER_PHONE},PUBLIC_BASE_URL=${_PUBLIC_BASE_URL}"
+      - "--allow-unauthenticated"
+      - "--min-instances"
+      - "1"
+      - "--max-instances"
+      - "10"
+      - "--platform"
+      - "managed"
+      - "--memory"
+      - "4Gi"
+      - "--cpu"
+      - "2"
+      - "--concurrency"
+      - "1"
+
+images:
+  - "${LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_ARTIFACT_REPO_NAME}/${_SERVICE_NAME}:$COMMIT_SHA"
+options:
+  logging: CLOUD_LOGGING_ONLY
